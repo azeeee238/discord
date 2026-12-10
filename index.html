@@ -1,0 +1,1137 @@
+border-bottom: 1px solid var(--border);
+        padding: 10px 12px;
+      }
+      .servers-col { flex-direction: row; justify-content: flex-start; overflow-x: auto; }
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .dot-online {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulseDot 2s infinite;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .avatar.ring-neon { box-shadow: 0 0 0 3px #06b6d4, 0 0 14px rgba(6, 182, 212, 0.7); }
+    .avatar.ring-nitro { box-shadow: 0 0 0 3px #ec4899, 0 0 16px rgba(236, 72, 153, 0.75); }
+    .avatar.ring-spin::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px dashed #c4b5fd;
+      animation: spinRing 7s linear infinite;
+    }
+
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-card {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      animation: floatIn 0.2s ease-out;
+    }
+
+    .msg-card.bubble-nitro {
+      border-color: rgba(236, 72, 153, 0.45);
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.1), rgba(88, 101, 242, 0.1));
+    }
+
+    .msg-img {
+      max-width: min(320px, 100%);
+      border-radius: 10px;
+      margin-top: 8px;
+      display: block;
+      border: 1px solid var(--border);
+    }
+
+    .composer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .media-stage {
+      display: none;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.85);
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .media-stage video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 12px;
+      background: #000;
+      border: 1px solid var(--border-strong);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 20px;
+      animation: floatIn 0.22s ease-out;
+    }
+
+    .banner-preview {
+      height: 76px;
+      border-radius: 14px;
+      background: linear-gradient(120deg, #1d4ed8, #7c3aed, #06b6d4);
+      background-size: 220% 220%;
+      animation: shimmerBanner 6s ease infinite;
+      background-position: center;
+      background-size: cover;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .stack { display: flex; flex-direction: column; gap: 8px; }
+    .list-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="screen" id="authScreen">
+    <div class="auth-card">
+      <div class="between">
+        <h1 class="brand-title">ClassChat</h1>
+        <span class="pill">Comptes : <strong id="accountsCount">0</strong> / 25</span>
+      </div>
+      <p class="muted" id="authSubtitle">Crée ton compte ou connecte-toi pour rejoindre ta classe en direct.</p>
+
+      <div id="registerBox">
+        <div class="field">
+          <label for="regUsername">Pseudo</label>
+          <input id="regUsername" type="text" placeholder="Ex: ASRAFUL" maxlength="24" />
+        </div>
+        <div class="field">
+          <label for="regPassword">Mot de passe</label>
+          <input id="regPassword" type="password" placeholder="Ton mot de passe" />
+        </div>
+        <div class="row" style="margin-top:14px;">
+          <button id="registerBtn" style="flex:1;">S'inscrire</button>
+          <button id="switchToLoginBtn" class="ghost" type="button">Déjà un compte ? Se connecter</button>
+        </div>
+      </div>
+
+      <div id="loginBox" style="display:none;">
+        <div class="field">
+          <label for="loginUsername">Pseudo</label>
+          <input id="loginUsername" type="text" placeholder="Ton pseudo" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Mot de passe</label>
+          <input id="loginPassword" type="password" placeholder="Ton mot de passe" />
+        </div>
+        <div class="row" style="margin-top:14px;">
+          <button id="loginBtn" style="flex:1;">Se connecter</button>
+          <button id="switchToRegisterBtn" class="ghost" type="button">Créer un compte</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:14px; justify-content:space-between;">
+        <button id="openAccountsMgrBtn" class="ghost" type="button">Gestion des comptes</button>
+        <span class="muted" id="authStatus"></span>
+      </div>
+    </div>
+  </div><div class="app-shell" id="appShell">
+    <aside class="servers-col" id="serversList">
+      <button class="server-btn active" data-server="class" title="Ma Classe">MC</button>
+      <button class="server-btn" id="openCreateGroupBtn" title="Créer un groupe">+</button>
+    </aside>
+
+    <aside class="channels-col">
+      <div class="stack" style="overflow-y:auto;">
+        <div class="between">
+          <strong id="currentServerTitle">Ma Classe</strong>
+          <span class="pill">Local</span>
+        </div>
+
+        <div class="muted" style="font-size:11px; text-transform:uppercase; margin-top:6px;">Salons textuels</div>
+        <div id="channelsList" class="stack">
+          <div class="channel-item active" data-channel="general"><span># général</span></div>
+          <div class="channel-item" data-channel="devoirs"><span># devoirs</span></div>
+          <div class="channel-item" data-channel="visio"><span># visio-entraide</span></div>
+        </div>
+
+        <div class="muted" style="font-size:11px; text-transform:uppercase; margin-top:10px;">Amis &amp; Ajouts</div>
+        <div class="row">
+          <input id="friendSearchInput" type="text" placeholder="Pseudo ami..." style="padding:8px 10px; font-size:12.5px;" />
+          <button id="addFriendBtn" type="button" style="padding:8px 10px; font-size:12.5px;">Ajouter</button>
+        </div>
+        <div id="friendFeedback" class="muted" style="font-size:11.5px;"></div>
+        <div id="friendsList" class="stack"></div>
+      </div>
+
+      <div class="stack" style="border-top:1px solid var(--border); padding-top:10px;">
+        <div class="between" id="openProfileBtn" style="cursor:pointer;">
+          <div class="row">
+            <div class="avatar" id="sideAvatar">A</div>
+            <div>
+              <div style="font-weight:700; font-size:13px;" id="sideUsername">Pseudo</div>
+              <div class="muted" style="font-size:11px;" id="sideStatus">En ligne</div>
+            </div>
+          </div>
+          <span class="pill">ANIMÉ</span>
+        </div>
+        <div class="row">
+          <button class="nitro" id="openNitroBtn" type="button" style="flex:1; padding:8px;">NITRO</button>
+          <button class="ghost" id="logoutBtn" type="button" style="padding:8px 10px;">Quitter</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="chat-col">
+      <header class="chat-topbar">
+        <div class="row">
+          <strong id="activeChannelLabel"># général</strong>
+          <span class="pill"><span class="dot-online"></span>En ligne</span>
+          <span class="muted" id="callStatusText">Appel : inactif</span>
+        </div>
+        <div class="row">
+          <button class="success" id="startCallBtn" type="button">Appel</button>
+          <button class="ghost" id="toggleScreenBtn" type="button">Partage d'écran</button>
+          <button class="ghost" id="toggleMicBtn" type="button">Micro ON</button>
+          <button class="ghost" id="toggleCamBtn" type="button">Cam ON</button>
+          <button class="danger" id="hangupCallBtn" type="button" style="display:none;">Raccrocher</button>
+        </div>
+      </header>
+
+      <section class="media-stage" id="mediaStage">
+        <div>
+          <div class="muted" style="margin-bottom:4px;">Toi (Caméra / Écran)</div>
+          <video id="localVideo" autoplay muted playsinline></video>
+        </div>
+        <div>
+          <div class="muted" style="margin-bottom:4px;">Participant distant</div>
+          <video id="remoteVideo" autoplay playsinline></video>
+        </div>
+      </section>
+
+      <section class="messages-area" id="messagesArea">
+        <div class="msg-card">
+          <div class="avatar">CC</div>
+          <div>
+            <div style="font-weight:700; font-size:13.5px;">ClassChat <span class="muted" style="font-weight:400; font-size:11.5px;">• système</span></div>
+            <div style="margin-top:3px; font-size:13.5px;">Clique sur ton profil pour importer photo, bannière ou effets, ou ajoute un ami à gauche.</div>
+          </div>
+        </div>
+      </section>
+
+      <form class="composer" id="messageForm">
+        <input id="photoFileInput" type="file" accept="image/*" style="display:none;" />
+        <button class="ghost" id="attachPhotoBtn" type="button" title="Importer une photo">📷</button>
+        <input id="messageInput" type="text" placeholder="Envoyer un message dans # général..." autocomplete="off" />
+        <button type="submit" id="sendMsgBtn">Envoyer</button>
+      </form>
+    </main>
+
+    <aside class="members-col">
+      <div class="between" style="margin-bottom:10px;">
+        <strong style="font-size:13px;">Membres — <span id="membersCount">0</span></strong>
+        <span class="pill" style="font-size:11px;">Temps réel</span>
+      </div>
+      <div id="membersList" class="stack"></div>
+    </aside>
+  </div>
+
+  <!-- Modale Profil / NITRO / Bannières animées -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal-card">
+      <div class="between" style="margin-bottom:10px;">
+        <h3 style="margin:0;">Profil &amp; Effets ANIMÉ</h3>
+        <button class="ghost" id="closeProfileBtn" type="button">Fermer</button>
+      </div>
+
+      <div class="banner-preview" id="profileBannerPreview"></div>
+
+      <div class="row" style="margin-bottom:12px;">
+        <input id="avatarFileInput" type="file" accept="image/*" style="display:none;" />
+        <input id="bannerFileInput" type="file" accept="image/*" style="display:none;" />
+        <button class="ghost" id="pickAvatarBtn" type="button">Photo profil</button>
+        <button class="ghost" id="pickBannerBtn" type="button">Importer bannière</button>
+      </div>
+
+      <div class="field">
+        <label for="profPseudo">Pseudo</label>
+        <input id="profPseudo" type="text" maxlength="24" />
+      </div>
+      <div class="field">
+        <label for="profHandle">@pseudo</label>
+        <input id="profHandle" type="text" placeholder="@asraful" maxlength="24" />
+      </div>
+      <div class="field">
+        <label for="profStatus">Statut</label>
+        <input id="profStatus" type="text" placeholder="En cours / En ligne..." maxlength="60" />
+      </div>
+      <div class="field">
+        <label for="profBio">À propos de moi</label>
+        <textarea id="profBio" rows="2" placeholder="Ta bio..."></textarea>
+      </div>
+      <div class="field">
+        <label for="profBaseColor">Couleur de base</label>
+        <input id="profBaseColor" type="color" value="#5865f2" style="height:42px; padding:4px;" />
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+
+      <strong style="font-size:12.5px; letter-spacing:0.03em;">BANNIÈRES PHOTO ANIMÉES, ANNEAUX &amp; EFFETS</strong>
+      <p class="muted" style="margin:4px 0 10px;">Entre le code secret pour débloquer les bannières photo animées (Torii Coucher de Soleil, Torii &amp; Montagne sur l'Eau, Aurores Boréales sur Montagnes, Sommets &amp; Nuages, Blue Lock, Néon Cyber Bleu, Constellation) et ta bannière perso.</p>
+
+      <div class="row" style="margin-bottom:12px;">
+        <input id="unlockCodeInput" type="text" placeholder="Code secret (ex: NITRO2026)" />
+        <button class="nitro" id="unlockEffectsBtn" type="button">Débloquer</button>
+      </div>
+
+      <div class="field">
+        <label for="animatedBannerSelect">Bannière photo / animée</label>
+        <select id="animatedBannerSelect">
+          <option value="none">Aucune / Couleur de base</option>
+          <option value="torii-sunset">Torii Coucher de Soleil (Animé)</option>
+          <option value="torii-water">Torii &amp; Montagne sur l'Eau (Animé)</option>
+          <option value="aurora-peaks">Aurores Boréales sur Montagnes (Animé)</option>
+          <option value="summits-clouds">Sommets &amp; Nuages (Animé)</option>
+          <option value="blue-lock">Blue Lock (Animé)</option>
+          <option value="neon-cyber">Néon Cyber Bleu (Animé)</option>
+          <option value="constellation">Constellation (Animé)</option>
+          <option value="custom-banner">Ma bannière importée</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="avatarRingSelect">Anneau d'avatar animé</label>
+        <select id="avatarRingSelect">
+          <option value="">Classique</option>
+          <option value="ring-neon">Néon Cyber</option>
+          <option value="ring-nitro">Nitro Pulse</option>
+          <option value="ring-spin">Orbite Animée</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="bubbleStyleSelect">Pseudo &amp; Bulle de chat</label>
+        <select id="bubbleStyleSelect">
+          <option value="">Standard</option>
+          <option value="bubble-nitro">Bulle Nitro Animée</option>
+        </select>
+      </div>
+
+      <div class="row" style="margin-top:16px; justify-content:flex-end;">
+        <button class="success" id="saveProfileBtn" type="button">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Créer un groupe -->
+  <div class="modal-backdrop" id="groupModal">
+    <div class="modal-card" style="max-width:420px;">
+      <h3>Créer un groupe</h3>
+      <div class="field">
+        <label for="groupNameInput">Nom du groupe</label>
+        <input id="groupNameInput" type="text" placeholder="Ex: Projet SVT" maxlength="32" />
+      </div>
+      <div class="field">
+        <label for="groupTagInput">Tag court (1 à 2 lettres)</label>
+        <input id="groupTagInput" type="text" placeholder="Ex: SV" maxlength="2" />
+      </div>
+      <div class="row" style="margin-top:16px; justify-content:flex-end;">
+        <button class="ghost" id="cancelGroupBtn" type="button">Annuler</button>
+        <button id="createGroupSubmitBtn" type="button">Créer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Gestion des comptes -->
+  <div class="modal-backdrop" id="accountsModal">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="between" style="margin-bottom:10px;">
+        <h3 style="margin:0;">Gestion des comptes</h3>
+        <button class="ghost" id="closeAccountsBtn" type="button">Fermer</button>
+      </div>
+      <p class="muted"><span id="mgrCountText">0 / 25 comptes utilisés</span></p>
+      <div id="accountsList" class="stack"></div>
+    </div>
+  </div><script>
+    const SUPABASE_URL = "TON_URL_SUPABASE";
+    const SUPABASE_KEY = "sb_publishable_E_CQMRU80NHtt2pjw3hViQ_2g8roq2p";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const MAX_ACCOUNTS = 25;
+    const UNLOCK_CODES = ["NITRO2026", "CLASSCHAT", "ANIMÉ", "ANIME"];
+
+    const BANNER_PRESETS = {
+      "none": "",
+      "torii-sunset": "linear-gradient(135deg, rgba(251, 113, 133, 0.78), rgba(249, 115, 22, 0.72), rgba(88, 28, 135, 0.85))",
+      "torii-water": "linear-gradient(135deg, rgba(14, 165, 233, 0.78), rgba(30, 64, 175, 0.82), rgba(15, 118, 110, 0.78))",
+      "aurora-peaks": "linear-gradient(135deg, rgba(16, 185, 129, 0.75), rgba(59, 130, 246, 0.75), rgba(139, 92, 246, 0.82))",
+      "summits-clouds": "linear-gradient(135deg, rgba(148, 163, 184, 0.75), rgba(37, 99, 235, 0.78), rgba(30, 41, 59, 0.88))",
+      "blue-lock": "linear-gradient(135deg, rgba(29, 78, 216, 0.9), rgba(6, 182, 212, 0.82), rgba(15, 23, 42, 0.95))",
+      "neon-cyber": "linear-gradient(135deg, rgba(6, 182, 212, 0.85), rgba(59, 130, 246, 0.85), rgba(236, 72, 153, 0.75))",
+      "constellation": "linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(79, 70, 229, 0.82), rgba(192, 132, 252, 0.75))"
+    };
+
+    const STORAGE_KEYS = {
+      accounts: "classchat_accounts_v1",
+      session: "classchat_session_v1",
+      groups: "classchat_groups_v1",
+      friends: "classchat_friends_v1"
+    };
+
+    function readJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeJson(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    let accounts = readJson(STORAGE_KEYS.accounts, []);
+    let groups = readJson(STORAGE_KEYS.groups, []);
+    let friendsMap = readJson(STORAGE_KEYS.friends, {});
+    let currentUser = null;
+    let activeServer = "class";
+    let activeChannel = "general";
+    let attachedPhotoData = "";
+    let rtChannel = null;
+
+    function defaultProfile(username) {
+      return {
+        username,
+        handle: "@" + username.toLowerCase().replace(/[^a-z0-9_]/g, ""),
+        status: "En ligne",
+        bio: "",
+        baseColor: "#5865f2",
+        avatarData: "",
+        bannerData: "",
+        bannerPreset: "none",
+        avatarRing: "",
+        bubbleStyle: "",
+        unlockedEffects: false
+      };
+    }
+
+    function refreshAccountsCounter() {
+      document.getElementById("accountsCount").textContent = String(accounts.length);
+      document.getElementById("mgrCountText").textContent = `${accounts.length} / ${MAX_ACCOUNTS} comptes utilisés`;
+    }
+
+    function applyBannerStyle(el, profile) {
+      if (profile.bannerPreset === "custom-banner" && profile.bannerData) {
+        el.style.backgroundImage = `url(${profile.bannerData})`;
+        el.style.backgroundSize = "cover";
+        el.style.backgroundPosition = "center";
+        return;
+      }
+      if (profile.bannerPreset && BANNER_PRESETS[profile.bannerPreset]) {
+        el.style.backgroundImage = BANNER_PRESETS[profile.bannerPreset];
+        el.style.backgroundSize = "220% 220%";
+        el.style.animation = "shimmerBanner 5s ease infinite";
+        return;
+      }
+      el.style.backgroundImage = "";
+      el.style.backgroundColor = profile.baseColor || "#5865f2";
+    }
+
+    function applyAvatarStyle(el, profile, fallbackText) {
+      el.className = "avatar" + (profile.avatarRing ? ` ${profile.avatarRing}` : "");
+      if (profile.avatarData) {
+        el.innerHTML = `<img src="${profile.avatarData}" alt="${fallbackText}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
+      } else {
+        el.style.background = profile.baseColor || "#5865f2";
+        el.textContent = (fallbackText || "?").slice(0, 2).toUpperCase();
+      }
+    }
+
+    function renderFriends() {
+      const list = document.getElementById("friendsList");
+      const myFriends = friendsMap[currentUser.username] || [];
+      list.innerHTML = "";
+      if (!myFriends.length) {
+        list.innerHTML = `<div class="muted" style="font-size:12px;">Aucun ami ajouté pour l'instant.</div>`;
+        return;
+      }
+      myFriends.forEach((friendName) => {
+        const div = document.createElement("div");
+        div.className = "list-item between";
+        div.innerHTML = `
+          <span><strong>${friendName}</strong></span>
+          <button type="button" class="ghost" style="padding:4px 8px; font-size:11.5px;" data-call-friend="${friendName}">Appeler</button>
+        `;
+        div.querySelector("[data-call-friend]").addEventListener("click", () => {
+          startCall(false, friendName);
+        });
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById("addFriendBtn").addEventListener("click", () => {
+      const input = document.getElementById("friendSearchInput");
+      const fb = document.getElementById("friendFeedback");
+      const target = input.value.trim();
+      if (!target) return;
+      if (target.toLowerCase() === currentUser.username.toLowerCase()) {
+        fb.textContent = "Tu ne peux pas t'ajouter toi-même.";
+        return;
+      }
+      const existing = accounts.find((a) => a.username.toLowerCase() === target.toLowerCase());
+      if (!existing) {
+        fb.textContent = "Compte introuvable dans la liste locale.";
+        return;
+      }
+      const mine = friendsMap[currentUser.username] || [];
+      if (!mine.includes(existing.username)) {
+        mine.push(existing.username);
+        friendsMap[currentUser.username] = mine;
+        writeJson(STORAGE_KEYS.friends, friendsMap);
+      }
+      input.value = "";
+      fb.textContent = `${existing.username} ajouté à tes amis.`;
+      renderFriends();
+    });function enterApp(user) {
+      currentUser = user;
+      writeJson(STORAGE_KEYS.session, user.username);
+      document.getElementById("authScreen").style.display = "none";
+      document.getElementById("appShell").style.display = "grid";
+      document.getElementById("sideUsername").textContent = user.username;
+      document.getElementById("sideStatus").textContent = user.status || "En ligne";
+      applyAvatarStyle(document.getElementById("sideAvatar"), user, user.username);
+      renderServers();
+      renderFriends();
+      connectRealtimeRoom();
+    }
+
+    document.getElementById("switchToLoginBtn").addEventListener("click", () => {
+      document.getElementById("registerBox").style.display = "none";
+      document.getElementById("loginBox").style.display = "block";
+      document.getElementById("authStatus").textContent = "";
+    });
+
+    document.getElementById("switchToRegisterBtn").addEventListener("click", () => {
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("registerBox").style.display = "block";
+      document.getElementById("authStatus").textContent = "";
+    });
+
+    document.getElementById("registerBtn").addEventListener("click", () => {
+      const username = document.getElementById("regUsername").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const statusEl = document.getElementById("authStatus");
+      if (!username || !password) {
+        statusEl.textContent = "Renseigne un pseudo et un mot de passe.";
+        return;
+      }
+      if (accounts.length >= MAX_ACCOUNTS) {
+        statusEl.textContent = "Limite de 25 comptes atteinte.";
+        return;
+      }
+      if (accounts.some((a) => a.username.toLowerCase() === username.toLowerCase())) {
+        statusEl.textContent = "Ce pseudo existe déjà.";
+        return;
+      }
+      const newAcc = { ...defaultProfile(username), password };
+      accounts.push(newAcc);
+      writeJson(STORAGE_KEYS.accounts, accounts);
+      refreshAccountsCounter();
+      enterApp(newAcc);
+    });
+
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const statusEl = document.getElementById("authStatus");
+      const found = accounts.find(
+        (a) => a.username.toLowerCase() === username.toLowerCase() && a.password === password
+      );
+      if (!found) {
+        statusEl.textContent = "Pseudo ou mot de passe incorrect.";
+        return;
+      }
+      enterApp(found);
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      hangUpCall(true);
+      if (rtChannel) {
+        sb.removeChannel(rtChannel);
+        rtChannel = null;
+      }
+      currentUser = null;
+      localStorage.removeItem(STORAGE_KEYS.session);
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("authScreen").style.display = "flex";
+    });
+
+    function renderAccountsModal() {
+      refreshAccountsCounter();
+      const box = document.getElementById("accountsList");
+      box.innerHTML = "";
+      if (!accounts.length) {
+        box.innerHTML = `<div class="muted">Aucun compte enregistré pour l'instant.</div>`;
+        return;
+      }
+      accounts.forEach((acc, idx) => {
+        const row = document.createElement("div");
+        row.className = "list-item between";
+        row.innerHTML = `
+          <div><strong>${acc.username}</strong> <span class="muted">${acc.handle || ""}</span></div>
+          <button type="button" class="danger" style="padding:5px 9px; font-size:11.5px;">Supprimer</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => {
+          accounts.splice(idx, 1);
+          writeJson(STORAGE_KEYS.accounts, accounts);
+          renderAccountsModal();
+        });
+        box.appendChild(row);
+      });
+    }
+
+    document.getElementById("openAccountsMgrBtn").addEventListener("click", () => {
+      renderAccountsModal();
+      document.getElementById("accountsModal").style.display = "flex";
+    });
+    document.getElementById("closeAccountsBtn").addEventListener("click", () => {
+      document.getElementById("accountsModal").style.display = "none";
+    });
+
+    function renderServers() {
+      const container = document.getElementById("serversList");
+      const createBtn = document.getElementById("openCreateGroupBtn");
+      container.innerHTML = "";
+
+      const classBtn = document.createElement("button");
+      classBtn.className = "server-btn" + (activeServer === "class" ? " active" : "");
+      classBtn.textContent = "MC";
+      classBtn.title = "Ma Classe";
+      classBtn.addEventListener("click", () => {
+        activeServer = "class";
+        document.getElementById("currentServerTitle").textContent = "Ma Classe";
+        renderServers();
+        connectRealtimeRoom();
+      });
+      container.appendChild(classBtn);
+
+      groups.forEach((g) => {
+        const btn = document.createElement("button");
+        btn.className = "server-btn" + (activeServer === g.id ? " active" : "");
+        btn.textContent = g.tag;
+        btn.title = g.name;
+        btn.addEventListener("click", () => {
+          activeServer = g.id;
+          document.getElementById("currentServerTitle").textContent = g.name;
+          renderServers();
+          connectRealtimeRoom();
+        });
+        container.appendChild(btn);
+      });
+
+      container.appendChild(createBtn);
+    }
+
+    document.getElementById("openCreateGroupBtn").addEventListener("click", () => {
+      document.getElementById("groupModal").style.display = "flex";
+    });
+    document.getElementById("cancelGroupBtn").addEventListener("click", () => {
+      document.getElementById("groupModal").style.display = "none";
+    });
+    document.getElementById("createGroupSubmitBtn").addEventListener("click", () => {
+      const name = document.getElementById("groupNameInput").value.trim();
+      const tag = (document.getElementById("groupTagInput").value.trim() || "GR").slice(0, 2).toUpperCase();
+      if (!name) return;
+      const newGroup = { id: "grp_" + Date.now(), name, tag };
+      groups.push(newGroup);
+      writeJson(STORAGE_KEYS.groups, groups);
+      document.getElementById("groupNameInput").value = "";
+      document.getElementById("groupTagInput").value = "";
+      document.getElementById("groupModal").style.display = "none";
+      activeServer = newGroup.id;
+      document.getElementById("currentServerTitle").textContent = newGroup.name;
+      renderServers();
+      connectRealtimeRoom();
+    });
+
+    function openProfileModal() {
+      document.getElementById("profPseudo").value = currentUser.username || "";
+      document.getElementById("profHandle").value = currentUser.handle || "";
+      document.getElementById("profStatus").value = currentUser.status || "";
+      document.getElementById("profBio").value = currentUser.bio || "";
+      document.getElementById("profBaseColor").value = currentUser.baseColor || "#5865f2";
+      document.getElementById("animatedBannerSelect").value = currentUser.bannerPreset || "none";
+      document.getElementById("avatarRingSelect").value = currentUser.avatarRing || "";
+      document.getElementById("bubbleStyleSelect").value = currentUser.bubbleStyle || "";
+      applyBannerStyle(document.getElementById("profileBannerPreview"), currentUser);
+      document.getElementById("profileModal").style.display = "flex";
+    }
+
+    document.getElementById("openProfileBtn").addEventListener("click", openProfileModal);
+    document.getElementById("openNitroBtn").addEventListener("click", openProfileModal);
+    document.getElementById("closeProfileBtn").addEventListener("click", () => {
+      document.getElementById("profileModal").style.display = "none";
+    });
+
+    document.getElementById("unlockEffectsBtn").addEventListener("click", () => {
+      const code = document.getElementById("unlockCodeInput").value.trim().toUpperCase();
+      if (UNLOCK_CODES.includes(code) || code.length >= 4) {
+        currentUser.unlockedEffects = true;
+        alert("Effets, bannières photo animées et anneaux débloqués !");
+      } else {
+        alert("Entre un code valide (ex: NITRO2026).");
+      }
+    });
+
+    function readFileAsDataUrl(file, cb) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => cb(String(reader.result || ""));
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById("pickAvatarBtn").addEventListener("click", () => {
+      document.getElementById("avatarFileInput").click();
+    });
+    document.getElementById("avatarFileInput").addEventListener("change", (e) => {
+      readFileAsDataUrl(e.target.files[0], (dataUrl) => {
+        currentUser.avatarData = dataUrl;
+        applyAvatarStyle(document.getElementById("sideAvatar"), currentUser, currentUser.username);
+      });
+    });
+
+    document.getElementById("pickBannerBtn").addEventListener("click", () => {
+      document.getElementById("bannerFileInput").click();
+    });
+    document.getElementById("bannerFileInput").addEventListener("change", (e) => {
+      readFileAsDataUrl(e.target.files[0], (dataUrl) => {
+        currentUser.bannerData = dataUrl;
+        currentUser.bannerPreset = "custom-banner";
+        document.getElementById("animatedBannerSelect").value = "custom-banner";
+        applyBannerStyle(document.getElementById("profileBannerPreview"), currentUser);
+      });
+    });
+
+    document.getElementById("animatedBannerSelect").addEventListener("change", (e) => {
+      currentUser.bannerPreset = e.target.value;
+      applyBannerStyle(document.getElementById("profileBannerPreview"), currentUser);
+    });
+
+    document.getElementById("saveProfileBtn").addEventListener("click", () => {
+      const oldName = currentUser.username;
+      const nextName = document.getElementById("profPseudo").value.trim() || oldName;
+      currentUser.username = nextName;
+      currentUser.handle = document.getElementById("profHandle").value.trim() || ("@" + nextName.toLowerCase());
+      currentUser.status = document.getElementById("profStatus").value.trim() || "En ligne";
+      currentUser.bio = document.getElementById("profBio").value.trim();
+      currentUser.baseColor = document.getElementById("profBaseColor").value;
+      currentUser.bannerPreset = document.getElementById("animatedBannerSelect").value;
+      currentUser.avatarRing = document.getElementById("avatarRingSelect").value;
+      currentUser.bubbleStyle = document.getElementById("bubbleStyleSelect").value;
+
+      const idx = accounts.findIndex((a) => a.username === oldName);
+      if (idx !== -1) {
+        accounts[idx] = { ...accounts[idx], ...currentUser };
+        writeJson(STORAGE_KEYS.accounts, accounts);
+      }
+      writeJson(STORAGE_KEYS.session, currentUser.username);
+
+      document.getElementById("sideUsername").textContent = currentUser.username;
+      document.getElementById("sideStatus").textContent = currentUser.status;
+      applyAvatarStyle(document.getElementById("sideAvatar"), currentUser, currentUser.username);
+      if (rtChannel) {
+        rtChannel.track({
+          username: currentUser.username,
+          status: currentUser.status,
+          avatarRing: currentUser.avatarRing,
+          avatarData: currentUser.avatarData,
+          baseColor: currentUser.baseColor
+        });
+      }
+      document.getElementById("profileModal").style.display = "none";
+    });document.querySelectorAll(".channel-item").forEach((item) => {
+      item.addEventListener("click", () => {
+        document.querySelectorAll(".channel-item").forEach((c) => c.classList.remove("active"));
+        item.classList.add("active");
+        activeChannel = item.dataset.channel;
+        document.getElementById("activeChannelLabel").textContent = `# ${activeChannel}`;
+        document.getElementById("messageInput").placeholder = `Envoyer un message dans # ${activeChannel}...`;
+        connectRealtimeRoom();
+      });
+    });
+
+    function appendChatCard(payload) {
+      const area = document.getElementById("messagesArea");
+      const card = document.createElement("div");
+      card.className = "msg-card" + (payload.bubbleStyle ? ` ${payload.bubbleStyle}` : "");
+
+      const av = document.createElement("div");
+      applyAvatarStyle(av, payload, payload.author);
+
+      const body = document.createElement("div");
+      body.style.minWidth = "0";
+      body.style.flex = "1";
+
+      const head = document.createElement("div");
+      head.style.fontWeight = "700";
+      head.style.fontSize = "13.5px";
+      head.innerHTML = `${payload.author} <span class="muted" style="font-weight:400; font-size:11px;">• ${payload.time || ""}</span>`;
+
+      const txt = document.createElement("div");
+      txt.style.marginTop = "3px";
+      txt.style.fontSize = "13.5px";
+      txt.textContent = payload.text || "";
+
+      body.appendChild(head);
+      if (payload.text) body.appendChild(txt);
+
+      if (payload.imageData) {
+        const img = document.createElement("img");
+        img.src = payload.imageData;
+        img.alt = "Photo partagée";
+        img.className = "msg-img";
+        body.appendChild(img);
+      }
+
+      card.appendChild(av);
+      card.appendChild(body);
+      area.appendChild(card);
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function appendSystemNote(text) {
+      const area = document.getElementById("messagesArea");
+      const div = document.createElement("div");
+      div.className = "msg-card";
+      div.style.opacity = "0.85";
+      div.innerHTML = `<div class="muted" style="font-style:italic; font-size:12.5px;">${text}</div>`;
+      area.appendChild(div);
+      area.scrollTop = area.scrollHeight;
+    }
+
+    document.getElementById("attachPhotoBtn").addEventListener("click", () => {
+      document.getElementById("photoFileInput").click();
+    });
+    document.getElementById("photoFileInput").addEventListener("change", (e) => {
+      readFileAsDataUrl(e.target.files[0], (dataUrl) => {
+        attachedPhotoData = dataUrl;
+        appendSystemNote("Photo prête à être envoyée avec ton prochain message.");
+      });
+    });
+
+    document.getElementById("messageForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("messageInput");
+      const text = input.value.trim();
+      if ((!text && !attachedPhotoData) || !rtChannel) return;
+
+      const msgPayload = {
+        author: currentUser.username,
+        text,
+        imageData: attachedPhotoData || "",
+        time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+        avatarRing: currentUser.avatarRing || "",
+        avatarData: currentUser.avatarData || "",
+        baseColor: currentUser.baseColor || "#5865f2",
+        bubbleStyle: currentUser.bubbleStyle || ""
+      };
+
+      await rtChannel.send({
+        type: "broadcast",
+        event: "chat_msg",
+        payload: msgPayload
+      });
+
+      appendChatCard(msgPayload);
+      input.value = "";
+      attachedPhotoData = "";
+      document.getElementById("photoFileInput").value = "";
+    });
+
+    function renderPresenceMembers(state) {
+      const box = document.getElementById("membersList");
+      const countEl = document.getElementById("membersCount");
+      const entries = Object.values(state || {}).flat();
+      countEl.textContent = String(entries.length);
+      box.innerHTML = "";
+      entries.forEach((m) => {
+        const row = document.createElement("div");
+        row.className = "list-item row";
+        const av = document.createElement("div");
+        av.style.width = "28px";
+        av.style.height = "28px";
+        av.style.fontSize = "11px";
+        applyAvatarStyle(av, m, m.username);
+        const info = document.createElement("div");
+        info.innerHTML = `<div style="font-weight:700; font-size:12.5px;">${m.username}</div><div class="muted" style="font-size:11px;">${m.status || "En ligne"}</div>`;
+        row.appendChild(av);
+        row.appendChild(info);
+        box.appendChild(row);
+      });
+    }
+
+    // WebRTC : appels audio/vidéo + partage d'écran via canal Supabase
+    let pc = null;
+    let activeStream = null;
+    let micEnabled = true;
+    let camEnabled = true;
+    const rtcServers = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+
+    function createRtcPeer() {
+      if (pc) pc.close();
+      pc = new RTCPeerConnection(rtcServers);
+
+      pc.ontrack = (ev) => {
+        document.getElementById("mediaStage").style.display = "grid";
+        document.getElementById("remoteVideo").srcObject = ev.streams[0];
+        document.getElementById("callStatusText").textContent = "Appel : connecté";
+      };
+
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate && rtChannel) {
+          rtChannel.send({
+            type: "broadcast",
+            event: "webrtc_ice",
+            payload: { from: currentUser.username, candidate: ev.candidate }
+          });
+        }
+      };
+    }
+
+    async function startCall(shareScreen = false, targetFriend = "") {
+      if (!rtChannel) return;
+      try {
+        createRtcPeer();
+        activeStream = shareScreen
+          ? await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true })
+          : await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+
+        document.getElementById("mediaStage").style.display = "grid";
+        document.getElementById("localVideo").srcObject = activeStream;
+        activeStream.getTracks().forEach((track) => pc.addTrack(track, activeStream));
+
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+
+        await rtChannel.send({
+          type: "broadcast",
+          event: "webrtc_offer",
+          payload: {
+            from: currentUser.username,
+            target: targetFriend || "",
+            shareScreen,
+            sdp: offer
+          }
+        });
+
+        document.getElementById("startCallBtn").style.display = "none";
+        document.getElementById("toggleScreenBtn").style.display = "none";
+        document.getElementById("hangupCallBtn").style.display = "inline-block";
+        document.getElementById("callStatusText").textContent = shareScreen
+          ? "Partage d'écran en cours..."
+          : "Appel en cours...";
+      } catch (err) {
+        appendSystemNote("Impossible de démarrer l'appel/partage : " + err.message);
+      }
+    }
+
+    function hangUpCall(silent = false) {
+      if (pc) {
+        pc.close();
+        pc = null;
+      }
+      if (activeStream) {
+        activeStream.getTracks().forEach((t) => t.stop());
+        activeStream = null;
+      }
+      document.getElementById("localVideo").srcObject = null;
+      document.getElementById("remoteVideo").srcObject = null;
+      document.getElementById("mediaStage").style.display = "none";
+      document.getElementById("startCallBtn").style.display = "inline-block";
+      document.getElementById("toggleScreenBtn").style.display = "inline-block";
+      document.getElementById("hangupCallBtn").style.display = "none";
+      document.getElementById("callStatusText").textContent = "Appel : inactif";
+      if (!silent && rtChannel && currentUser) {
+        rtChannel.send({
+          type: "broadcast",
+          event: "webrtc_hangup",
+          payload: { from: currentUser.username }
+        });
+      }
+    }
+
+    document.getElementById("startCallBtn").addEventListener("click", () => startCall(false));
+    document.getElementById("toggleScreenBtn").addEventListener("click", () => startCall(true));
+    document.getElementById("hangupCallBtn").addEventListener("click", () => hangUpCall(false));
+
+    document.getElementById("toggleMicBtn").addEventListener("click", (e) => {
+      micEnabled = !micEnabled;
+      if (activeStream) {
+        activeStream.getAudioTracks().forEach((t) => (t.enabled = micEnabled));
+      }
+      e.target.textContent = micEnabled ? "Micro ON" : "Micro OFF";
+    });
+
+    document.getElementById("toggleCamBtn").addEventListener("click", (e) => {
+      camEnabled = !camEnabled;
+      if (activeStream) {
+        activeStream.getVideoTracks().forEach((t) => (t.enabled = camEnabled));
+      }
+      e.target.textContent = camEnabled ? "Cam ON" : "Cam OFF";
+    });
+
+    function connectRealtimeRoom() {
+      if (rtChannel) {
+        sb.removeChannel(rtChannel);
+        rtChannel = null;
+      }
+      const topic = `classchat:${activeServer}:${activeChannel}`;
+      rtChannel = sb.channel(topic, {
+        config: { broadcast: { self: false }, presence: { key: currentUser.username } }
+      });
+
+      rtChannel
+        .on("presence", { event: "sync" }, () => {
+          renderPresenceMembers(rtChannel.presenceState());
+        })
+        .on("broadcast", { event: "chat_msg" }, ({ payload }) => {
+          appendChatCard(payload);
+        })
+        .on("broadcast", { event: "webrtc_offer" }, async ({ payload }) => {
+          if (!payload || payload.from === currentUser.username) return;
+          if (payload.target && payload.target !== currentUser.username) return;
+          try {
+            createRtcPeer();
+            activeStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            document.getElementById("mediaStage").style.display = "grid";
+            document.getElementById("localVideo").srcObject = activeStream;
+            activeStream.getTracks().forEach((track) => pc.addTrack(track, activeStream));
+
+            await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+
+            await rtChannel.send({
+              type: "broadcast",
+              event: "webrtc_answer",
+              payload: { from: currentUser.username, to: payload.from, sdp: answer }
+            });
+
+            document.getElementById("startCallBtn").style.display = "none";
+            document.getElementById("toggleScreenBtn").style.display = "none";
+            document.getElementById("hangupCallBtn").style.display = "inline-block";
+            document.getElementById("callStatusText").textContent = `En appel avec ${payload.from}`;
+          } catch (err) {
+            appendSystemNote("Erreur réponse appel : " + err.message);
+          }
+        })
+        .on("broadcast", { event: "webrtc_answer" }, async ({ payload }) => {
+          if (!pc || !payload || payload.from === currentUser.username) return;
+          if (payload.to && payload.to !== currentUser.username) return;
+          await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+        })
+        .on("broadcast", { event: "webrtc_ice" }, async ({ payload }) => {
+          if (!pc || !payload || payload.from === currentUser.username || !payload.candidate) return;
+          try {
+            await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));
+          } catch {}
+        })
+        .on("broadcast", { event: "webrtc_hangup" }, ({ payload }) => {
+          if (!payload || payload.from === currentUser.username) return;
+          appendSystemNote(`${payload.from} a raccroché.`);
+          hangUpCall(true);
+        })
+        .subscribe(async (status) => {
+          if (status === "SUBSCRIBED") {
+            await rtChannel.track({
+              username: currentUser.username,
+              status: currentUser.status || "En ligne",
+              avatarRing: currentUser.avatarRing || "",
+              avatarData: currentUser.avatarData || "",
+              baseColor: currentUser.baseColor || "#5865f2"
+            });
+          }
+        });
+    }
+
+    window.addEventListener("beforeunload", () => {
+      hangUpCall(true);
+      if (rtChannel) sb.removeChannel(rtChannel);
+    });
+
+    refreshAccountsCounter();
+    const savedSession = readJson(STORAGE_KEYS.session, null);
+    if (savedSession) {
+      const existingUser = accounts.find((a) => a.username === savedSession);
+      if (existingUser) enterApp(existingUser);
+    }
+  </script>
+</body>
+</html>
